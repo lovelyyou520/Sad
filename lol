@@ -265,20 +265,12 @@ local function simE(duration)
     pcall(function()
         local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
         if hrp then
-            local parts = workspace:GetPartBoundsInRadius(hrp.Position, 15)
-            for _, part in ipairs(parts) do
-                local prompt = part:FindFirstChildWhichIsA("ProximityPrompt")
-                if prompt and prompt.Enabled then
-                    if fireproximityprompt then
-                        fireproximityprompt(prompt, 1, true)
-                        fired = true
-                    end
-                end
-                if part.Parent then
-                    local p2 = part.Parent:FindFirstChildWhichIsA("ProximityPrompt")
-                    if p2 and p2.Enabled then
+            for _, prompt in ipairs(workspace:GetDescendants()) do
+                if prompt:IsA("ProximityPrompt") and prompt.Enabled and prompt.Parent then
+                    local pPart = prompt.Parent:IsA("BasePart") and prompt.Parent or prompt.Parent:FindFirstChildWhichIsA("BasePart", true)
+                    if pPart and (pPart.Position - hrp.Position).Magnitude <= 15 then
                         if fireproximityprompt then
-                            fireproximityprompt(p2, 1, true)
+                            fireproximityprompt(prompt, 1, true)
                             fired = true
                         end
                     end
